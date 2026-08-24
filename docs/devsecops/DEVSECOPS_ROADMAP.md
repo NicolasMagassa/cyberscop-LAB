@@ -41,7 +41,7 @@ gantt
             *   **[x] A1** : Override de `undici` vers `^6.28.0` (client HTTP actif au runtime - validé et implémenté).
             *   **[x] A2** : Override de `sharp` vers `^0.35.3` (traitement d'images d'administration - validé et implémenté).
             *   **[x] A3** : Override de `tar` vers `^7.5.22` (migrations CLI / backups - validé et implémenté).
-            *   **[ ] A4** : Override de `nodemailer` vers `^6.9.15` (mailer par défaut inactif).
+            *   **[x] A4** : Override de `nodemailer` vers `9.0.5` (mailer par défaut inactif, validé et implémenté).
             *   **[ ] A5** : Override de `ws` vers `^8.18.0` (WebSockets en environnement local).
 *   **Fichiers créés/modifiés** :
     *   [assets/JS/article.js](file:///c:/Users/user/Desktop/developpeur/BLOG%20PERSO/cyberscop%20LAB/assets/JS/article.js) (Sécurisation et filtre d'encodage local).

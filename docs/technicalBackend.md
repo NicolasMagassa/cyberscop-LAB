@@ -832,6 +832,24 @@ Le backend applique des correctifs de sécurité directs sur ses dépendances tr
 * **Risques atténués :** Résolution de 6 failles de sécurité de la bibliothèque d'archivage `node-tar` (dont la vulnérabilité critique de déni de service par Gzip Bomb **`GHSA-23hp-3jrh-7fpw`**, de contournement de filtre de sécurité par File Smuggling **`GHSA-vmf3-w455-68vh`**, de plantage mémoire par confusion de type, boucle infinie ou récursion non contrôlée).
 * **Validation fonctionnelle :** Validé en exécutant l'export des données Strapi (`npm run strapi -- export --no-encrypt --file exports/test-export`), en vérifiant la création physique et la lisibilité complète des fichiers contenus dans l'archive tar sans extraction via `tar -tf`, puis en nettoyant les exports générés.
 
+#### 4. Sous-lot A4 — Sécurisation de l'Envoi de Courriels (`nodemailer`)
+* **Dépendance corrigée :** `nodemailer` mise à niveau de la version `8.0.5` vers la version **`9.0.5`** par override.
+* **Chaîne d'introduction :** `@strapi/strapi` → `@strapi/email` → `@strapi/provider-email-sendmail` → `nodemailer`.
+* **Risques atténués :** Résolution de 4 avis de sécurité de la bibliothèque `nodemailer`, sans CVE attribué à la date de l’audit : un avis corrigé à partir de 8.0.8, deux à partir de 8.0.9 et le dernier, de gravité élevée, à partir de 9.0.1. L’override vers 9.0.5 couvre l’ensemble de ces avis.
+  * **GHSA-p6gq-j5cr-w38f** (Gravité : Élevée) : Bypass de restriction de fichiers locaux et SSRF via l'option message-level `raw`.
+  * **GHSA-wqvq-jvpq-h66f** (Gravité : Modérée) : Bypass de restriction de fichiers locaux / SSRF dans `jsonTransport` lors de la normalisation.
+  * **GHSA-r7g4-qg5f-qqm2** (Gravité : Modérée) : Défaut de validation de certificat TLS dans l'authentification OAuth2 (OAuth2 Token Fetch).
+  * **GHSA-268h-hp4c-crq3** (Gravité : Modérée) : Injection de sauts de ligne CRLF dans les commentaires d'en-têtes `List-*` permettant l'injection d'en-têtes e-mails arbitraires.
+* **Exposition :** Non atteignable dans la configuration actuelle, car seul le provider Brevo (`strapi-provider-email-brevo` via Axios) est configuré et exécuté ; le risque pourrait redevenir atteignable si le provider Sendmail était activé ou si Nodemailer était importé par un nouveau chemin d'exécution.
+* **Risque de rupture :** Risque faible mais non nul, car l'override franchit une version majeure (v8 → v9) et contredit la version exacte demandée par le package parent. Les versions corrigées rétablissent notamment la validation des certificats dans le chemin HTTPS interne concerné par l'avis OAuth2. Ce comportement sécurisé pourrait révéler une configuration TLS non conforme si Nodemailer était utilisé ultérieurement. La compatibilité a été vérifiée par installation propre, build et tests, et s'appuie sur le fait que les versions ultérieures de Strapi sont officiellement passées à Nodemailer 9.0.1 (Pull Request #26721).
+* **Configuration locale identifiée :** Lors de la validation de ce sous-lot, il a été constaté que les redirections après validation et réinitialisation de mot de passe étaient précédemment configurées pour pointer vers le port `8000` (ex: `http://localhost:8000/reset-password.html`), provoquant des échecs locaux (le site fonctionnant sur le port `8080`). Ces paramètres locaux ont été corrigés via l'API officielle Strapi pour pointer vers le port `8080` (les URL localhost sont uniquement destinées au développement et devront être remplacées par les URL HTTPS publiques lors du déploiement).
+* **Validation :**
+  * Installation propre (`npm ci`) et application des deux patches existants sans erreur.
+  * Succès du build Strapi (`npm run build`).
+  * Réduction du total de `npm audit` de 49 à 47 occurrences (disparition des avis Nodemailer et de leurs effets en cascade).
+  * Passage au vert de 187/187 tests Jest, 24/24 tests Playwright, et 21/21 tests spécifiques Brevo/contact.
+  * Validation humaine de bout en bout des trois flux : réception du formulaire de contact, confirmation effective du compte, réception du lien de réinitialisation, changement effectif du mot de passe et reconnexion réussie.
+
 ---
 
 ## 🚀 Commandes utiles
